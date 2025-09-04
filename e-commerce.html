@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shoply — E‑Commerce Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      /* ===== Theme (Edit these to change colors) ===== */
+      --bg: #0b1020;
+      --surface: #101631;
+      --surface-2: #151c3d;
+      --text: #e6e9f5;
+      --muted: #98a2b3;
+      --primary: #7c5cff;   /* main brand */
+      --primary-600:#6a45ff;
+      --accent: #2cd4d9;    /* secondary */
+      --success:#37d67a;
+      --warning:#ffd166;
+      --danger:#ff6b6b;
+      --card: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03);
+    }
+    *{box-sizing:border-box}
+    html, body{height:100%}
+    body{margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"; background: radial-gradient(1200px 800px at 80% -10%, rgba(124,92,255,.18), transparent), radial-gradient(1000px 700px at 0% 110%, rgba(44,212,217,.12), transparent), var(--bg); color:var(--text);}
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1200px; margin-inline:auto; padding:24px}
+
+    /* ===== Topbar ===== */
+    .topbar{position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(8px); background:rgba(10,14,32,.6); border-bottom:1px solid rgba(255,255,255,.06)}
+    .topbar-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px}
+    .brand{display:flex; align-items:center; gap:10px}
+    .logo{width:34px; height:34px; border-radius:10px; background: linear-gradient(135deg, var(--primary), var(--accent)); box-shadow:0 6px 18px rgba(124,92,255,.45)}
+    .brand h1{font-size:18px; letter-spacing:.3px; margin:0; font-weight:700}
+    nav{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+    .tab{padding:10px 14px; border-radius:12px; border:1px solid transparent; color:var(--muted); font-weight:600}
+    .tab.active{color:var(--text); background:rgba(124,92,255,.16); border-color:rgba(124,92,255,.25)}
+    .tab:hover{color:var(--text); border-color:rgba(255,255,255,.08)}
+    .search{flex:1; max-width:420px; position:relative}
+    .search input{width:100%; background:var(--surface); color:var(--text); border:1px solid rgba(255,255,255,.08); outline:none; padding:10px 40px 10px 12px; border-radius:12px}
+    .search .icon{position:absolute; right:10px; top:50%; translate:0 -50%; opacity:.7}
+    .cart-btn{padding:10px 12px; border:1px solid rgba(255,255,255,.10); border-radius:12px; background:var(--surface); display:flex; gap:10px; align-items:center; font-weight:700}
+    .pill{background:var(--primary); color:#fff; font-size:12px; padding:2px 8px; border-radius:999px}
+
+    /* ===== Layout ===== */
+    .grid{display:grid; gap:18px}
+    .grid-cols-4{grid-template-columns:repeat(4, 1fr)}
+    .grid-cols-3{grid-template-columns:repeat(3, 1fr)}
+    .grid-cols-2{grid-template-columns:repeat(2, 1fr)}
+    @media (max-width: 1000px){ .grid-cols-4{grid-template-columns:repeat(2, 1fr)} }
+    @media (max-width: 700px){ .grid-cols-3, .grid-cols-2, .grid-cols-4{grid-template-columns:1fr} nav{display:none} .search{max-width:none}}
+
+    .card{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius-xl); box-shadow:var(--shadow)}
+    .card .body{padding:18px}
+    .card h3{margin:0 0 6px; font-size:15px; color:var(--muted); font-weight:600}
+    .stat{font-size:28px; font-weight:800; letter-spacing:.2px}
+    .badge{padding:4px 8px; border-radius:999px; font-size:12px; font-weight:700}
+
+    /* ===== Products ===== */
+    .products{margin-top:12px}
+    .product{overflow:hidden; display:flex; flex-direction:column}
+    .product .img{background:linear-gradient(135deg, rgba(124,92,255,.12), rgba(44,212,217,.10)); border-bottom:1px solid rgba(255,255,255,.06); aspect-ratio: 4/3; display:grid; place-items:center}
+    .product .img img{width:84%; height:84%; object-fit:contain; filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+    .product .info{padding:14px 16px 16px}
+    .product .title{font-weight:700; margin:0 0 6px}
+    .product .meta{display:flex; justify-content:space-between; align-items:end; gap:10px}
+    .price{font-weight:800; font-size:18px}
+    .btn{cursor:pointer; border:none; padding:10px 12px; border-radius:12px; font-weight:800; letter-spacing:.2px; transition:transform .05s ease}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:linear-gradient(135deg, var(--primary), var(--primary-600)); color:#fff; box-shadow:0 12px 26px rgba(124,92,255,.35)}
+    .btn-soft{background:rgba(124,92,255,.12); color:#fff; border:1px solid rgba(124,92,255,.25)}
+    .qty{display:flex; align-items:center; gap:8px}
+
+    /* ===== Tables ===== */
+    table{width:100%; border-collapse:collapse}
+    th, td{padding:12px 10px; border-bottom:1px solid rgba(255,255,255,.06); text-align:left}
+    th{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.3px; text-transform:uppercase}
+    tr:hover td{background:rgba(255,255,255,.02)}
+
+    /* ===== Checkout ===== */
+    form label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600}
+    input, select, textarea{width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.10); background:var(--surface); color:var(--text); outline:none}
+    .two-col{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media (max-width: 640px){ .two-col{grid-template-columns:1fr} }
+    .totals{display:flex; flex-direction:column; gap:8px}
+    .totals div{display:flex; justify-content:space-between}
+    .totals .grand{font-size:20px; font-weight:800}
+
+    /* ===== Page visibility ===== */
+    section[hidden]{display:none}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner container">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>Shoply</h1>
+      </div>
+      <div class="search">
+        <input id="search" type="search" placeholder="Search products…" />
+        <span class="icon">⌘K</span>
+      </div>
+      <nav aria-label="Primary">
+        <a class="tab active" href="#dashboard" data-route>Dashboard</a>
+        <a class="tab" href="#products" data-route>Products</a>
+        <a class="tab" href="#checkout" data-route>Checkout</a>
+      </nav>
+      <button class="cart-btn" id="openCart">
+        🛒 Cart <span class="pill" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===== Dashboard ===== -->
+    <section id="dashboard">
+      <div class="grid grid-cols-4">
+        <div class="card"><div class="body"><h3>Revenue (MTD)</h3><div class="stat" id="statRevenue">₹0</div><span class="badge" style="background:rgba(55,214,122,.18); color:#b6f3cf">▲ +8.4%</span></div></div>
+        <div class="card"><div class="body"><h3>Orders</h3><div class="stat" id="statOrders">0</div><span class="badge" style="background:rgba(44,212,217,.18); color:#b9f6f8">● Live</span></div></div>
+        <div class="card"><div class="body"><h3>Conversion</h3><div class="stat">2.9%</div><span class="badge" style="background:rgba(124,92,255,.18); color:#e0d8ff">Avg</span></div></div>
+        <div class="card"><div class="body"><h3>Refunds</h3><div class="stat">0.7%</div><span class="badge" style="background:rgba(255,107,107,.18); color:#ffd1d1">Low</span></div></div>
+      </div>
+
+      <div class="grid grid-cols-2" style="margin-top:18px">
+        <div class="card">
+          <div class="body">
+            <h3>Recent Orders</h3>
+            <table id="ordersTable" aria-describedby="recent orders list">
+              <thead><tr><th>Order #</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="body">
+            <h3>Top Products</h3>
+            <table id="topProducts">
+              <thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Products ===== -->
+    <section id="products" hidden>
+      <div class="grid grid-cols-3 products" id="productGrid"></div>
+    </section>
+
+    <!-- ===== Checkout / Cart ===== -->
+    <section id="checkout" hidden>
+      <div class="grid grid-cols-2">
+        <div class="card">
+          <div class="body">
+            <h3>Your Cart</h3>
+            <table id="cartTable">
+              <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="body">
+            <h3>Checkout</h3>
+            <form id="checkoutForm">
+              <div class="two-col">
+                <div>
+                  <label for="name">Full Name</label>
+                  <input id="name" required placeholder="Shaik Farhana" />
+                </div>
+                <div>
+                  <label for="phone">Phone</label>
+                  <input id="phone" placeholder="+91" />
+                </div>
+              </div>
+              <label for="address">Address</label>
+              <textarea id="address" rows="3" placeholder="Flat / Street / City / PIN" required></textarea>
+              <div class="two-col">
+                <div>
+                  <label for="country">Country</label>
+                  <select id="country"><option>India</option><option>USA</option><option>UK</option></select>
+                </div>
+                <div>
+                  <label for="pincode">PIN Code</label>
+                  <input id="pincode" pattern="[0-9]{6}" placeholder="560001" />
+                </div>
+              </div>
+              <label for="payment">Payment Method</label>
+              <select id="payment"><option>UPI</option><option>Card</option><option>Cash on Delivery</option></select>
+              <div class="totals" style="margin:14px 0">
+                <div><span>Subtotal</span><strong id="subtotal">₹0</strong></div>
+                <div><span>Shipping</span><strong id="shipping">₹0</strong></div>
+                <div class="grand"><span>Total</span><span id="grand">₹0</span></div>
+              </div>
+              <button class="btn btn-primary" type="submit" style="width:100%">Place Order</button>
+              <p id="orderMsg" style="display:none; margin-top:10px">✅ Order placed! (demo)</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== Demo Data =====
+    const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+    const PRODUCTS = [
+      {id:'p1', title:'Aurora Headphones', price:3499, img:'https://images.unsplash.com/photo-1518441902117-4622b2f4b2a5?q=80&w=1200&auto=format&fit=crop'},
+      {id:'p2', title:'Nebula Smartwatch', price:5999, img:'https://images.unsplash.com/photo-1517433456452-f9633a875f6f?q=80&w=1200&auto=format&fit=crop'},
+      {id:'p3', title:'Photon Backpack', price:2299, img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1200&auto=format&fit=crop'},
+      {id:'p4', title:'Comet Sneakers', price:4499, img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200&auto=format&fit=crop'},
+      {id:'p5', title:'Quasar Keyboard', price:3999, img:'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format&fit=crop'},
+      {id:'p6', title:'Luma Desk Lamp', price:1899, img:'https://images.unsplash.com/photo-1448932223592-d1fc686e76ea?q=80&w=1200&auto=format&fit=crop'}
+    ];
+
+    const ORDERS = [
+      {no:'#10234', customer:'Aarav', date:'2025-09-01', total: 7898, status:'Paid'},
+      {no:'#10233', customer:'Diya', date:'2025-08-31', total: 3499, status:'Shipped'},
+      {no:'#10232', customer:'Kabir', date:'2025-08-31', total: 9798, status:'Paid'},
+      {no:'#10231', customer:'Zoya', date:'2025-08-30', total: 1899, status:'Refunded'},
+    ];
+
+    // ===== State =====
+    const state = {
+      cart: JSON.parse(localStorage.getItem('cart')||'{}') // {id: qty}
+    };
+
+    function saveCart(){ localStorage.setItem('cart', JSON.stringify(state.cart)); updateCartBadge(); updateStats(); }
+
+    function updateCartBadge(){
+      const count = Object.values(state.cart).reduce((a,b)=>a+b,0);
+      document.getElementById('cartCount').textContent = count;
+    }
+
+    // ===== Router (hash-based) =====
+    const sections = ['dashboard','products','checkout'];
+    function route(){
+      const hash = location.hash.replace('#','') || 'dashboard';
+      sections.forEach(id=>{
+        const sec = document.getElementById(id);
+        sec.hidden = id!==hash;
+      });
+      document.querySelectorAll('[data-route]').forEach(a=>{
+        a.classList.toggle('active', a.getAttribute('href') === `#${hash}`)
+      });
+    }
+    window.addEventListener('hashchange', route);
+
+    // ===== Render Helpers =====
+    function renderProducts(){
+      const grid = document.getElementById('productGrid');
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      grid.innerHTML = '';
+      PRODUCTS.filter(p=>p.title.toLowerCase().includes(q)).forEach(p=>{
+        const el = document.createElement('article');
+        el.className = 'card product';
+        el.innerHTML = `
+          <div class="img"><img alt="${p.title}" src="${p.img}" loading="lazy"></div>
+          <div class="info">
+            <h4 class="title">${p.title}</h4>
+            <div class="meta">
+              <div>
+                <div class="price">${currency.format(p.price)}</div>
+                <small class="muted" style="color:var(--muted)">Fast shipping</small>
+              </div>
+              <div class="qty">
+                <button class="btn btn-soft" data-minus="${p.id}">−</button>
+                <span id="qty-${p.id}">${state.cart[p.id]||0}</span>
+                <button class="btn btn-primary" data-plus="${p.id}">Add</button>
+              </div>
+            </div>
+          </div>`;
+        grid.appendChild(el);
+      });
+    }
+
+    function renderCart(){
+      const tbody = document.querySelector('#cartTable tbody');
+      tbody.innerHTML = '';
+      let subtotal = 0;
+      Object.entries(state.cart).forEach(([id, qty])=>{
+        const p = PRODUCTS.find(x=>x.id===id);
+        if(!p) return;
+        const total = p.price * qty; subtotal += total;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.title}</td>
+          <td>
+            <button class="btn btn-soft" data-minus="${p.id}">−</button>
+            <strong style="margin:0 8px">${qty}</strong>
+            <button class="btn btn-primary" data-plus="${p.id}">+</button>
+          </td>
+          <td>${currency.format(p.price)}</td>
+          <td>${currency.format(total)}</td>
+          <td><button class="btn" style="background:rgba(255,107,107,.2); border:1px solid rgba(255,107,107,.4)" data-remove="${p.id}">Remove</button></td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('subtotal').textContent = currency.format(subtotal);
+      const shipping = subtotal>5000?0:199;
+      document.getElementById('shipping').textContent = currency.format(shipping);
+      document.getElementById('grand').textContent = currency.format(subtotal+shipping);
+    }
+
+    function renderOrders(){
+      const tbody = document.querySelector('#ordersTable tbody');
+      tbody.innerHTML = '';
+      ORDERS.forEach(o=>{
+        const tr = document.createElement('tr');
+        const statusColor = o.status==='Paid'? 'rgba(55,214,122,.25)': o.status==='Shipped'? 'rgba(44,212,217,.25)': 'rgba(255,107,107,.25)';
+        tr.innerHTML = `<td>${o.no}</td><td>${o.customer}</td><td>${o.date}</td><td>${currency.format(o.total)}</td><td><span class="badge" style="background:${statusColor}">${o.status}</span></td>`;
+        tbody.appendChild(tr);
+      });
+      const tops = PRODUCTS.slice(0,4).map(p=>({title:p.title, units: Math.floor(Math.random()*90)+10, revenue: (Math.floor(Math.random()*90)+10)*p.price}))
+                               .sort((a,b)=>b.revenue-a.revenue);
+      const t2 = document.querySelector('#topProducts tbody'); t2.innerHTML='';
+      tops.forEach(t=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${t.title}</td><td>${t.units}</td><td>${currency.format(t.revenue)}</td>`;
+        t2.appendChild(tr);
+      });
+    }
+
+    function updateStats(){
+      const revenue = Object.entries(state.cart).reduce((sum,[id,qty])=>{
+        const p = PRODUCTS.find(x=>x.id===id); return sum + (p? p.price*qty:0);
+      },0);
+      document.getElementById('statRevenue').textContent = currency.format(revenue);
+      document.getElementById('statOrders').textContent = Object.keys(state.cart).length;
+    }
+
+    // ===== Events =====
+    document.addEventListener('click', (e)=>{
+      const plus = e.target.closest('[data-plus]');
+      if(plus){ const id = plus.getAttribute('data-plus'); state.cart[id] = (state.cart[id]||0)+1; saveCart(); renderProducts(); renderCart(); return; }
+      const minus = e.target.closest('[data-minus]');
+      if(minus){ const id = minus.getAttribute('data-minus'); if(state.cart[id]){ state.cart[id]--; if(state.cart[id]<=0) delete state.cart[id]; saveCart(); renderProducts(); renderCart(); } return; }
+      const remove = e.target.closest('[data-remove]');
+      if(remove){ const id = remove.getAttribute('data-remove'); delete state.cart[id]; saveCart(); renderProducts(); renderCart(); return; }
+    });
+
+    document.getElementById('search').addEventListener('input', ()=>{
+      renderProducts();
+      location.hash = '#products';
+    });
+
+    document.getElementById('openCart').addEventListener('click', ()=>{
+      location.hash = '#checkout';
+    });
+
+    document.getElementById('checkoutForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      if(Object.keys(state.cart).length===0){ alert('Your cart is empty.'); return; }
+      document.getElementById('orderMsg').style.display='block';
+      // Reset demo cart
+      state.cart = {}; saveCart(); renderCart(); updateStats();
+      setTimeout(()=>{ document.getElementById('orderMsg').style.display='none'; }, 3000);
+    });
+
+    // ===== Init =====
+    function init(){
+      route();
+      renderProducts();
+      renderOrders();
+      renderCart();
+      updateCartBadge();
+      updateStats();
+      if(!location.hash) location.hash = '#dashboard';
+    }
+    init();
+  </script>
+</body>
+</html>
